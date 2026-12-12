@@ -12,7 +12,6 @@ public class Todo {
     @Id
     private String id;
     private String title;
-    private String description;
     private Date createdAt;
     private Date updatedAt;
 }

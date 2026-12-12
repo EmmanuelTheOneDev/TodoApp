@@ -33,7 +33,7 @@ class TodoServiceImplTest {
     @BeforeEach
     void setUp() {
         todoRepository.deleteAll();
-        request = new CreateTodoRequest("Dishes","Wash the dishes at 5pm");
+        request = new CreateTodoRequest("Dishes");
         response = todoService.createTodo(request);
     }
 
@@ -43,7 +43,6 @@ class TodoServiceImplTest {
 
         assertNotNull(response.id());
         assertEquals(request.title(), savedTodo.getTitle());
-        assertEquals(request.description(), savedTodo.getDescription());
         assertNotNull(savedTodo.getCreatedAt());
         assertNotNull(savedTodo.getUpdatedAt());
     }
@@ -53,14 +52,13 @@ class TodoServiceImplTest {
         Todo savedTodo = todoRepository.findById(response.id()).orElseThrow();
         savedTodo.setUpdatedAt(new Date(0));
         todoRepository.save(savedTodo);
-        UpdateTodoRequest updateRequest = new UpdateTodoRequest(response.id(),"Bank","Go to the bank at 10am");
+        UpdateTodoRequest updateRequest = new UpdateTodoRequest(response.id(),"Bank");
         UpdateTodoResponse updateResponse = todoService.updateTodo(updateRequest);
         Todo updatedTodo = todoRepository.findById(response.id()).orElseThrow();
 
         assertEquals(response.id(),updateResponse.id());
         assertTrue(updateResponse.status());
         assertEquals(updateRequest.title(), updatedTodo.getTitle());
-        assertEquals(updateRequest.description(), updatedTodo.getDescription());
         assertTrue(updatedTodo.getUpdatedAt().after(new Date(0)));
     }
 
@@ -77,7 +75,7 @@ class TodoServiceImplTest {
     @Test
     void checkTodos_returnsAllSavedTodos() {
         CreateTodoResponse secondResponse = todoService.createTodo(
-                new CreateTodoRequest("Bank", "Go to the bank at 10am"));
+                new CreateTodoRequest("Bank"));
 
         CheckTodosResponse checkTodosResponse = todoService.checkTodos();
 
@@ -100,7 +98,7 @@ class TodoServiceImplTest {
 
     @Test
     void updateTodo_throwsWhenTodoDoesNotExist() {
-        UpdateTodoRequest updateRequest = new UpdateTodoRequest("missing", "Bank", "Go to the bank");
+        UpdateTodoRequest updateRequest = new UpdateTodoRequest("missing", "Bank");
 
         TodoNotFoundException exception = assertThrows(TodoNotFoundException.class,
                 () -> todoService.updateTodo(updateRequest));

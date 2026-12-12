@@ -29,7 +29,6 @@ public class TodoServiceImpl implements TodoService {
     public CreateTodoResponse createTodo(CreateTodoRequest request) {
         Todo newTodo = new Todo();
         newTodo.setTitle(request.title());
-        newTodo.setDescription(request.description());
         newTodo.setCreatedAt(Date.from(Instant.now()));
         newTodo.setUpdatedAt(Date.from(Instant.now()));
 
@@ -42,7 +41,6 @@ public class TodoServiceImpl implements TodoService {
     public UpdateTodoResponse updateTodo(UpdateTodoRequest request) {
         Todo foundTodo = findTodo(request.id());
         foundTodo.setTitle(request.title());
-        foundTodo.setDescription(request.description());
         foundTodo.setUpdatedAt(Date.from(Instant.now()));
 
         Todo savedTodo = todoRepository.save(foundTodo);
