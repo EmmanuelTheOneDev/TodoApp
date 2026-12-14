@@ -43,6 +43,7 @@ class TodoServiceImplTest {
 
         assertNotNull(response.id());
         assertEquals(request.title(), savedTodo.getTitle());
+        assertFalse(savedTodo.isStatus());
         assertNotNull(savedTodo.getCreatedAt());
         assertNotNull(savedTodo.getUpdatedAt());
     }
@@ -52,13 +53,15 @@ class TodoServiceImplTest {
         Todo savedTodo = todoRepository.findById(response.id()).orElseThrow();
         savedTodo.setUpdatedAt(new Date(0));
         todoRepository.save(savedTodo);
-        UpdateTodoRequest updateRequest = new UpdateTodoRequest(response.id(),"Bank");
+        assertFalse(savedTodo.isStatus());
+        UpdateTodoRequest updateRequest = new UpdateTodoRequest(response.id(), "Bank", true);
         UpdateTodoResponse updateResponse = todoService.updateTodo(updateRequest);
         Todo updatedTodo = todoRepository.findById(response.id()).orElseThrow();
 
         assertEquals(response.id(),updateResponse.id());
         assertTrue(updateResponse.status());
         assertEquals(updateRequest.title(), updatedTodo.getTitle());
+        assertTrue(updatedTodo.isStatus());
         assertTrue(updatedTodo.getUpdatedAt().after(new Date(0)));
     }
 
@@ -98,7 +101,7 @@ class TodoServiceImplTest {
 
     @Test
     void updateTodo_throwsWhenTodoDoesNotExist() {
-        UpdateTodoRequest updateRequest = new UpdateTodoRequest("missing", "Bank");
+        UpdateTodoRequest updateRequest = new UpdateTodoRequest("missing", "Bank", true);
 
         TodoNotFoundException exception = assertThrows(TodoNotFoundException.class,
                 () -> todoService.updateTodo(updateRequest));

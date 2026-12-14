@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 public record UpdateTodoRequest(
         @NotBlank(message = "Id is required")
         String id,
-        String title
+        String title,
+        boolean status
 ) {
 }

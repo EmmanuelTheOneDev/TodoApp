@@ -46,6 +46,7 @@ class TodoControllersTest {
         Todo todo = new Todo();
         todo.setId("todo-1");
         todo.setTitle("Dishes");
+        todo.setStatus(true);
         CheckTodosResponse response = new CheckTodosResponse(List.of(todo));
         when(todoService.checkTodos()).thenReturn(response);
 
@@ -53,7 +54,8 @@ class TodoControllersTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(true))
                 .andExpect(jsonPath("$.data.todos[0].id").value("todo-1"))
-                .andExpect(jsonPath("$.data.todos[0].title").value("Dishes"));
+                .andExpect(jsonPath("$.data.todos[0].title").value("Dishes"))
+                .andExpect(jsonPath("$.data.todos[0].status").value(true));
 
         verify(todoService).checkTodos();
     }
@@ -76,12 +78,13 @@ class TodoControllersTest {
     @Test
     @SneakyThrows
     void updateTodo_returnsUpdatedTodo(){
-        UpdateTodoRequest request = new UpdateTodoRequest("todo-1", "Bank");
+        UpdateTodoRequest request = new UpdateTodoRequest("todo-1", "Bank", true);
         when(todoService.updateTodo(request)).thenReturn(new UpdateTodoResponse("todo-1", true));
 
         mockMvc.perform(post("/Todo/update")
                         .param("id", "todo-1")
-                        .param("title", "Bank"))
+                        .param("title", "Bank")
+                        .param("status", "true"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(true))
                 .andExpect(jsonPath("$.data.id").value("todo-1"))
@@ -93,13 +96,14 @@ class TodoControllersTest {
     @Test
     @SneakyThrows
     void updateTodo_returnsNotFoundWhenTodoDoesNotExist() {
-        UpdateTodoRequest request = new UpdateTodoRequest("missing", "Bank");
+        UpdateTodoRequest request = new UpdateTodoRequest("missing", "Bank", true);
         doThrow(new TodoNotFoundException("Todo with id: missing not found"))
                 .when(todoService).updateTodo(request);
 
         mockMvc.perform(post("/Todo/update")
                         .param("id", "missing")
-                        .param("title", "Bank"))
+                        .param("title", "Bank")
+                        .param("status", "true"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(false))
                 .andExpect(jsonPath("$.data").value("Todo with id: missing not found"));
